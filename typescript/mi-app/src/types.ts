@@ -5,7 +5,7 @@ export type UserId = EntityId
 export type RoutineId = EntityId
 
 // Opciones del perfil y los ejercicios.
-export type ExperienceLevel = 'Principiante' | 'Intermedio' | 'Avanzado'
+export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced'
 export type MembershipPlan = 'basic' | 'premium'
 export type HeartRateZone = 1 | 2 | 3 | 4 | 5
 

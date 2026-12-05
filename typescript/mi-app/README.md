@@ -72,10 +72,12 @@ Varios ejercicios en un mismo día cuentan como un solo día entrenado. Los porc
 ## Archivos principales
 
 - `src/types.ts`: todos los tipos del dominio. `Exercise` une cardio, fuerza y flexibilidad usando `category` para distinguirlos. Cada categoría tiene sus propios campos obligatorios. `User` combina los datos personales y de membresía con una intersección de tipos. Los identificadores de ejercicios, usuarios y rutinas son cadenas generadas con `crypto.randomUUID()`.
-- `src/statistics.ts`: cálculos del Sprint 0. El ritmo solo corresponde a cardio.
+- `src/options.ts`: listas de opciones, etiquetas en español y type guards para validar los valores de formulario.
+- `src/statistics.ts`: cálculos del Sprint 0. El ritmo solo recibe ejercicios de tipo `CardioExercise`.
 - `src/catalog.ts`: descripciones y subtotales por categoría.
-- `src/App.tsx`: formularios y resultados.
+- `src/components/`: secciones separadas para el perfil, formulario de ejercicios, catálogo con contador resumen y resumen comparativo.
+- `src/App.tsx`: estado principal y composición de secciones.
 
-Los niveles permitidos siguen siendo `Principiante`, `Intermedio` y `Avanzado`. Los planes disponibles son `basic` y `premium`.
+Los valores internos de niveles (`beginner`, `intermediate`, `advanced`) y planes (`basic`, `premium`) se muestran en español usando mapas de etiquetas.
 
 El alcance llega hasta el Sprint 1. Los contratos con interfaces, las validaciones avanzadas en runtime, la API externa, el almacenamiento genérico y el dashboard quedan para futuros sprints. Los formularios usan restricciones básicas de HTML.
