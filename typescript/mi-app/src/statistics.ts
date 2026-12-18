@@ -1,4 +1,4 @@
-import type { Exercise, WeekDay, WeeklyRoutine } from './types.ts'
+import type { CardioExercise, Exercise, WeekDay, WeeklyRoutine } from './types.ts'
 
 // Calorías de un ejercicio.
 export function calculateCalories(exercise: Exercise): number {
@@ -6,8 +6,8 @@ export function calculateCalories(exercise: Exercise): number {
 }
 
 // Ritmo en minutos por kilómetro.
-export function calculatePace(exercise: Exercise): number | undefined {
-  if (exercise.distanceKm === undefined || exercise.distanceKm <= 0) {
+export function calculatePace(exercise: CardioExercise): number | undefined {
+  if (exercise.distanceKm <= 0) {
     return undefined
   }
 
