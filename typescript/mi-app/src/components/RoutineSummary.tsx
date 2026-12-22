@@ -6,15 +6,16 @@ import {
   getLongestExercise,
   getMostCaloricExercise,
 } from '../statistics.ts'
+import { getRoutineEntries } from '../routine.ts'
 
-type RoutineSummaryProps = {
+interface RoutineSummaryProps {
   routine: WeeklyRoutine
   totalCalories: number
 }
 
 // Comparación de mayor duración y calorías.
 export function RoutineSummary({ routine, totalCalories }: RoutineSummaryProps): JSX.Element {
-  const hasExercises: boolean = routine.entries.length > 0
+  const hasExercises: boolean = getRoutineEntries(routine).length > 0
   const longest: Exercise | undefined = getLongestExercise(routine)
   const mostCaloric: Exercise | undefined = getMostCaloricExercise(routine)
 
