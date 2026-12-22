@@ -19,6 +19,29 @@ h2 {
   margin-top: 0;
 }
 
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-header h2 {
+  margin: 0;
+}
+
+.profile-summary {
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  background: #f5f5f5;
+  border-radius: 4px;
+}
+
+.profile-summary p {
+  margin: 4px 0;
+}
+
 /* Campos del formulario. */
 form,
 fieldset {
@@ -31,6 +54,18 @@ fieldset {
   margin: 0;
   padding: 12px;
   border: 1px solid #ccc;
+}
+
+.inline-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.catalog-picker {
+  margin-bottom: 16px;
 }
 
 .checkbox-label {
@@ -85,8 +120,30 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   background: #194a2e;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.secondary-button {
+  background: #4b5563;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #374151;
+}
+
+.remove-button {
+  padding: 4px 10px;
+  background: #9b2c2c;
+}
+
+.remove-button:hover:not(:disabled) {
+  background: #742a2a;
 }
 
 /* Lista de ejercicios. */
@@ -100,4 +157,125 @@ button:hover {
 
 .exercise-list p {
   margin: 4px 0;
+}
+
+/* Sesiones de la semana. */
+.week-schedule {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.day-card {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.day-card h3 {
+  margin: 0 0 8px;
+}
+
+.day-rest p {
+  margin: 0;
+  color: #555;
+}
+
+.session-exercises {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.session-exercise-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.session-exercise-item .checkbox-label {
+  margin-bottom: 0;
+}
+
+.session-note {
+  margin: 8px 0;
+  font-style: italic;
+}
+
+.note-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.note-form input {
+  margin-bottom: 0;
+}
+
+/* Carga semanal y recomendación. */
+.weekly-load {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #ddd;
+}
+
+.recommendation {
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.recommendation-low,
+.recommendation-high {
+  background: #fef3c7;
+  border: 1px solid #d97706;
+}
+
+.recommendation-balanced {
+  background: #dcfce7;
+  border: 1px solid #16a34a;
+}
+
+/* Vista del instructor. */
+.instructor-users {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.instructor-user-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.instructor-user-card p {
+  margin: 4px 0;
+}
+
+.instructor-user-active {
+  border-color: #256b42;
+  background: #f0fdf4;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }

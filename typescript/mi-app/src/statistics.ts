@@ -1,12 +1,36 @@
-import type { CardioExercise, Exercise, WeekDay, WeeklyRoutine } from './types.ts'
+import type {
+  CaloriePercentageCalculator,
+  CardioExercise,
+  CardioPaceCalculator,
+  CategoryMinutes,
+  DaySession,
+  DurationFormatter,
+  Exercise,
+  ExerciseCaloriesCalculator,
+  RestRecommendation,
+  RestRecommendationCalculator,
+  RoutineExerciseFinder,
+  RoutineMetricCalculator,
+  WeeklyLoad,
+  WeeklyLoadCalculator,
+  WeeklyRoutine,
+} from './types.ts'
+import { weekDays } from './options.ts'
+import { getRoutineEntries } from './routine.ts'
 
 // Calorías de un ejercicio.
-export function calculateCalories(exercise: Exercise): number {
+export const calculateCalories: ExerciseCaloriesCalculator = (exercise: Exercise): number => {
+  if (exercise.category === 'cardio') {
+    return exercise.caloriesBurned
+  }
+
   return exercise.durationMinutes * exercise.caloriesPerMinute
 }
 
 // Ritmo en minutos por kilómetro.
-export function calculatePace(exercise: CardioExercise): number | undefined {
+export const calculatePace: CardioPaceCalculator = (
+  exercise: CardioExercise,
+): number | undefined => {
   if (exercise.distanceKm <= 0) {
     return undefined
   }
@@ -15,10 +39,12 @@ export function calculatePace(exercise: CardioExercise): number | undefined {
 }
 
 // Calorías de toda la rutina.
-export function calculateTotalCalories(routine: WeeklyRoutine): number {
+export const calculateTotalCalories: RoutineMetricCalculator = (
+  routine: WeeklyRoutine,
+): number => {
   let total: number = 0
 
-  for (const entry of routine.entries) {
+  for (const entry of getRoutineEntries(routine)) {
     total += calculateCalories(entry.exercise)
   }
 
@@ -26,22 +52,20 @@ export function calculateTotalCalories(routine: WeeklyRoutine): number {
 }
 
 // Promedio de los días con ejercicio.
-export function calculateDailyAverage(routine: WeeklyRoutine): number {
-  const trainingDays: Set<WeekDay> = new Set<WeekDay>()
+export const calculateDailyAverage: RoutineMetricCalculator = (
+  routine: WeeklyRoutine,
+): number => {
+  const load: WeeklyLoad = calculateWeeklyLoad(routine)
 
-  for (const entry of routine.entries) {
-    trainingDays.add(entry.day)
-  }
-
-  if (trainingDays.size === 0) {
+  if (load.trainingDays === 0) {
     return 0
   }
 
-  return calculateTotalCalories(routine) / trainingDays.size
+  return load.totalCalories / load.trainingDays
 }
 
 // Duración con horas y minutos.
-export function formatDuration(minutes: number): string {
+export const formatDuration: DurationFormatter = (minutes: number): string => {
   const hours: number = Math.floor(minutes / 60)
   const remainingMinutes: number = minutes % 60
 
@@ -57,10 +81,12 @@ export function formatDuration(minutes: number): string {
 }
 
 // Ejercicio con mayor duración.
-export function getLongestExercise(routine: WeeklyRoutine): Exercise | undefined {
+export const getLongestExercise: RoutineExerciseFinder = (
+  routine: WeeklyRoutine,
+): Exercise | undefined => {
   let longest: Exercise | undefined
 
-  for (const entry of routine.entries) {
+  for (const entry of getRoutineEntries(routine)) {
     if (longest === undefined || entry.exercise.durationMinutes > longest.durationMinutes) {
       longest = entry.exercise
     }
@@ -70,10 +96,12 @@ export function getLongestExercise(routine: WeeklyRoutine): Exercise | undefined
 }
 
 // Ejercicio con más calorías.
-export function getMostCaloricExercise(routine: WeeklyRoutine): Exercise | undefined {
+export const getMostCaloricExercise: RoutineExerciseFinder = (
+  routine: WeeklyRoutine,
+): Exercise | undefined => {
   let mostCaloric: Exercise | undefined
 
-  for (const entry of routine.entries) {
+  for (const entry of getRoutineEntries(routine)) {
     if (
       mostCaloric === undefined ||
       calculateCalories(entry.exercise) > calculateCalories(mostCaloric)
@@ -86,10 +114,74 @@ export function getMostCaloricExercise(routine: WeeklyRoutine): Exercise | undef
 }
 
 // Porcentaje de calorías de un ejercicio.
-export function calculateCaloriePercentage(exercise: Exercise, total: number): number {
+export const calculateCaloriePercentage: CaloriePercentageCalculator = (
+  exercise: Exercise,
+  total: number,
+): number => {
   if (total === 0) {
     return 0
   }
 
   return Math.round((calculateCalories(exercise) / total) * 100)
+}
+
+// Carga semanal total y distribución de minutos por categoría.
+export const calculateWeeklyLoad: WeeklyLoadCalculator = (routine: WeeklyRoutine): WeeklyLoad => {
+  let trainingDays: number = 0
+  let totalMinutes: number = 0
+  let totalCalories: number = 0
+  const minutesByCategory: CategoryMinutes = {
+    cardio: 0,
+    strength: 0,
+    flexibility: 0,
+  }
+
+  for (const day of weekDays) {
+    const session: DaySession | undefined = routine.sessions[day]
+
+    if (session !== undefined && session.exercises.length > 0) {
+      trainingDays += 1
+
+      for (const exercise of session.exercises) {
+        totalMinutes += exercise.durationMinutes
+        totalCalories += calculateCalories(exercise)
+        minutesByCategory[exercise.category] += exercise.durationMinutes
+      }
+    }
+  }
+
+  return {
+    trainingDays,
+    totalMinutes,
+    totalCalories,
+    minutesByCategory,
+  }
+}
+
+// Recomendación de descanso según días entrenados y minutos semanales.
+export const getRestRecommendation: RestRecommendationCalculator = (
+  routine: WeeklyRoutine,
+): RestRecommendation => {
+  const load: WeeklyLoad = calculateWeeklyLoad(routine)
+
+  if (load.trainingDays > 5 || load.totalMinutes > 300) {
+    return {
+      level: 'high',
+      message:
+        'Superaste los 5 días o los 300 minutos semanales. Considerá incluir más descanso esta semana.',
+    }
+  }
+
+  if (load.trainingDays < 3 || load.totalMinutes < 150) {
+    return {
+      level: 'low',
+      message:
+        'Entrenaste menos de 3 días o menos de 150 minutos. Considerá agregar un día más de entrenamiento esta semana.',
+    }
+  }
+
+  return {
+    level: 'balanced',
+    message: 'Tu carga semanal está equilibrada. Mantené tus días de descanso.',
+  }
 }

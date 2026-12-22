@@ -18,11 +18,11 @@ import {
   weekDays,
 } from '../options.ts'
 
-type ExerciseFormProps = {
+interface ExerciseFormProps {
   onAddExercise: (entry: RoutineEntry) => void
 }
 
-// Formulario para registrar un ejercicio según su categoría.
+// Formulario para registrar un ejercicio nuevo según su categoría.
 export function ExerciseForm({ onAddExercise }: ExerciseFormProps): JSX.Element {
   const [category, setCategory] = useState<ExerciseCategory | ''>('')
 
@@ -32,7 +32,7 @@ export function ExerciseForm({ onAddExercise }: ExerciseFormProps): JSX.Element 
     setCategory(isExerciseCategory(value) ? value : '')
   }
 
-  // Valida y agrega un ejercicio a la rutina.
+  // Valida y agrega un ejercicio a la rutina y al catálogo.
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault()
 
@@ -49,11 +49,15 @@ export function ExerciseForm({ onAddExercise }: ExerciseFormProps): JSX.Element 
       return
     }
 
+    const durationMinutes: number = Number(data.get('durationMinutes'))
+    const caloriesPerMinute: number = Number(data.get('caloriesPerMinute'))
+
     const baseExercise: BaseExercise = {
       id: crypto.randomUUID(),
       name,
-      durationMinutes: Number(data.get('durationMinutes')),
-      caloriesPerMinute: Number(data.get('caloriesPerMinute')),
+      durationMinutes,
+      caloriesPerMinute,
+      completed: false,
     }
 
     let exercise: Exercise
@@ -71,6 +75,7 @@ export function ExerciseForm({ onAddExercise }: ExerciseFormProps): JSX.Element 
           category: 'cardio',
           distanceKm: Number(data.get('distanceKm')),
           heartRateZone: rawZone,
+          caloriesBurned: Number((durationMinutes * caloriesPerMinute).toFixed(2)),
         }
         break
       }
@@ -83,13 +88,24 @@ export function ExerciseForm({ onAddExercise }: ExerciseFormProps): JSX.Element 
           weightKg: Number(data.get('weightKg')),
         }
         break
-      case 'flexibility':
-        exercise = {
-          ...baseExercise,
-          category: 'flexibility',
-          poses: Number(data.get('poses')),
-        }
+      case 'flexibility': {
+        const rawComments: string = String(data.get('comments') ?? '').trim()
+
+        exercise =
+          rawComments === ''
+            ? {
+                ...baseExercise,
+                category: 'flexibility',
+                poses: Number(data.get('poses')),
+              }
+            : {
+                ...baseExercise,
+                category: 'flexibility',
+                poses: Number(data.get('poses')),
+                comments: rawComments,
+              }
         break
+      }
     }
 
     onAddExercise({ day: rawDay, exercise })
@@ -99,7 +115,7 @@ export function ExerciseForm({ onAddExercise }: ExerciseFormProps): JSX.Element 
 
   return (
     <section>
-      <h2>Registrar ejercicio</h2>
+      <h2>Registrar ejercicio nuevo</h2>
       <form onSubmit={handleSubmit}>
         <label htmlFor="category">Categoría</label>
         <select id="category" name="category" value={category} onChange={changeCategory} required>
@@ -164,6 +180,9 @@ export function ExerciseForm({ onAddExercise }: ExerciseFormProps): JSX.Element 
                 <>
                   <label htmlFor="poses">Número de poses</label>
                   <input id="poses" name="poses" type="number" min="1" step="1" required />
+
+                  <label htmlFor="comments">Comentarios (opcional)</label>
+                  <input id="comments" name="comments" type="text" placeholder="Ej. Buen estiramiento" />
                 </>
               )}
             </fieldset>

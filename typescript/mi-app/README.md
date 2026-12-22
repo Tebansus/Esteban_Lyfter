@@ -1,6 +1,6 @@
-# FitTracker - Sprint 1
+# FitTracker - Sprint 2
 
-Aplicación básica de React y TypeScript para guardar un perfil y su membresía, registrar ejercicios por categoría y consultar las estadísticas de una rutina semanal. Extiende el Sprint 0.
+Aplicación de React y TypeScript para construir rutinas semanales con sesiones diarias, calcular la carga semanal con recomendación de descanso y supervisar usuarios desde la vista de un instructor. Extiende los Sprints 0 y 1 usando interfaces y contratos formales de comportamiento.
 
 ## Ejecutar
 
@@ -32,52 +32,23 @@ Para ver la compilación:
 npm run preview
 ```
 
-## Uso
+## Funcionalidades (Sprints 0, 1 y 2)
 
-1. Ingresar nombre, edad y nivel de experiencia.
-2. Seleccionar el plan de membresía, su fecha de inicio y si está activa. Pulsar **Guardar perfil**.
-3. Elegir primero la categoría del ejercicio.
-4. Completar el nombre, día, duración y calorías por minuto, junto con los campos de la categoría:
-   - Cardio: distancia y zona de frecuencia cardíaca del 1 al 5. El ritmo se calcula con la duración y la distancia.
-   - Fuerza: series, repeticiones por serie y peso en kg.
-   - Flexibilidad: número de poses.
-5. Pulsar **Agregar ejercicio** para actualizar el catálogo y el resumen.
+- **Vista del instructor**: muestra a la instructora Sofía Ramírez y el estado semanal (días entrenados, minutos y calorías) de sus usuarios asignados (`Carlos Mendoza` y `Ana García`), permitiendo cambiar de usuario activo.
+- **Perfil de usuario**: permite editar el perfil del usuario activo (nombre, edad, email, nivel de experiencia y membresía) o crear un nuevo usuario bajo la supervisión del instructor.
+- **Rutina semanal y sesiones diarias**: permite actualizar el nombre y fecha de inicio de la rutina, agregar ejercicios del catálogo a cualquier día de la semana, marcar ejercicios como completados (`✅`/`❌`), quitar ejercicios y guardar comentarios por sesión. Los días sin sesión se muestran como descanso.
+- **Carga semanal y recomendación de descanso**: calcula días entrenados, minutos totales, calorías totales y minutos por categoría (`Cardio`, `Fuerza` y `Flexibilidad`). Advierte si supera los 5 días o 300 minutos, o si entrena menos de 3 días o menos de 150 minutos.
+- **Registro de ejercicios, resumen por categoría y comparativo**: conserva el formulario por categoría (ahora con `caloriesBurned` en cardio y comentarios opcionales en flexibilidad), el desglose por categoría y el comparativo de mayor duración y más calorías.
 
-El catálogo muestra la cantidad de ejercicios, minutos y calorías de cada categoría. También conserva el total de calorías, el promedio por día entrenado, los porcentajes y la comparación de duración y calorías del Sprint 0.
-
-El perfil se puede actualizar sin perder la rutina ni cambiar sus identificadores. Todos los datos están en memoria y se borran al recargar la página.
-
-## Ejemplo del enunciado
-
-Perfil: Ana García, 28 años, nivel `Intermedio`, plan `premium`, inicio `2026-11-15`, membresía activa.
-
-| Día | Categoría | Ejercicio | Minutos | Calorías por minuto | Datos de la categoría |
-| --- | --- | --- | --- | --- | --- |
-| Lunes | Cardio | Running | 45 | 10.4 | 5.2 km, zona 3 |
-| Miércoles | Cardio | Cycling | 60 | 9 | 20 km, zona 2 |
-| Viernes | Fuerza | Bench Press | 30 | 10 | 4 series, 10 repeticiones, 60 kg |
-| Domingo | Flexibilidad | Yoga Flow | 40 | 4 | 12 poses |
-
-Resultados esperados:
-
-- Cardio: 2 ejercicios, 105 minutos y 1008 kcal. Ritmos: Running 8.65 min/km y Cycling 3.00 min/km.
-- Fuerza: 1 ejercicio, 30 minutos y 300 kcal.
-- Flexibilidad: 1 ejercicio, 40 minutos y 160 kcal.
-- Total: 4 ejercicios y 1468 kcal.
-- Promedio por día entrenado: 367 kcal.
-- Mayor duración y más calorías: Cycling, con 60 minutos y 540 kcal.
-
-Varios ejercicios en un mismo día cuentan como un solo día entrenado. Los porcentajes se redondean al entero más cercano y pueden no sumar 100%. En caso de empate, el resumen muestra el primer ejercicio registrado. Una categoría vacía muestra cero ejercicios, minutos y calorías.
+Todos los datos están en memoria y se reinician al recargar la página.
 
 ## Archivos principales
 
-- `src/types.ts`: todos los tipos del dominio. `Exercise` une cardio, fuerza y flexibilidad usando `category` para distinguirlos. Cada categoría tiene sus propios campos obligatorios. `User` combina los datos personales y de membresía con una intersección de tipos. Los identificadores de ejercicios, usuarios y rutinas son cadenas generadas con `crypto.randomUUID()`.
-- `src/options.ts`: listas de opciones, etiquetas en español y type guards para validar los valores de formulario.
-- `src/statistics.ts`: cálculos del Sprint 0. El ritmo solo recibe ejercicios de tipo `CardioExercise`.
-- `src/catalog.ts`: descripciones y subtotales por categoría.
-- `src/components/`: secciones separadas para el perfil, formulario de ejercicios, catálogo con contador resumen y resumen comparativo.
-- `src/App.tsx`: estado principal y composición de secciones.
-
-Los valores internos de niveles (`beginner`, `intermediate`, `advanced`) y planes (`basic`, `premium`) se muestran en español usando mapas de etiquetas.
-
-El alcance llega hasta el Sprint 1. Los contratos con interfaces, las validaciones avanzadas en runtime, la API externa, el almacenamiento genérico y el dashboard quedan para futuros sprints. Los formularios usan restricciones básicas de HTML.
+- `src/types.ts`: interfaces del dominio (`Person`, `PersonalData`, `MembershipData`, `User`, `Instructor`, `BaseExercise`, `CardioExercise`, `StrengthExercise`, `FlexibilityExercise`, `DaySession`, `WeeklySessions`, `WeeklyRoutine`, `WeeklyLoad`, `RestRecommendation`) y contratos formales de funciones. `type` se reserva únicamente para uniones de literales y alias puntuales.
+- `src/routine.ts`: operaciones puras e inmutables para modificar sesiones, rutinas e instructores sin mutar los objetos originales.
+- `src/statistics.ts`: implementaciones tipadas de los contratos de cálculo (calorías, ritmo, carga semanal, recomendación de descanso y métricas del Sprint 0).
+- `src/catalog.ts`: descripciones por categoría y subtotales de rutina.
+- `src/initialData.ts`: catálogo base de ejercicios y datos iniciales del instructor y sus usuarios asignados.
+- `src/options.ts`: listas de opciones, etiquetas en español y type guards.
+- `src/components/`: componentes separados para la vista del instructor, perfil, rutina semanal, formulario de ejercicios, resumen por categoría y resumen comparativo.
+- `src/App.tsx`: estado principal e integración inmutable de secciones.

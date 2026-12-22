@@ -2,15 +2,16 @@ import type { JSX } from 'react'
 import type { CategorySummary, ExerciseCategory, RoutineEntry, WeeklyRoutine } from '../types.ts'
 import { calculateCaloriePercentage } from '../statistics.ts'
 import { describeExercise, getCategorySummary } from '../catalog.ts'
+import { getRoutineEntries } from '../routine.ts'
 import { categories, categoryNames } from '../options.ts'
 
-type ExerciseCatalogProps = {
+interface ExerciseCatalogProps {
   routine: WeeklyRoutine
   totalCalories: number
   dailyAverage: number
 }
 
-type CategoryGroup = {
+interface CategoryGroup {
   category: ExerciseCategory
   summary: CategorySummary
 }
@@ -21,7 +22,8 @@ export function ExerciseCatalog({
   totalCalories,
   dailyAverage,
 }: ExerciseCatalogProps): JSX.Element {
-  const hasExercises: boolean = routine.entries.length > 0
+  const entries: RoutineEntry[] = getRoutineEntries(routine)
+  const hasExercises: boolean = entries.length > 0
   const groups: CategoryGroup[] = categories.map(
     (exerciseCategory: ExerciseCategory): CategoryGroup => ({
       category: exerciseCategory,
@@ -31,7 +33,7 @@ export function ExerciseCatalog({
 
   return (
     <section>
-      <h2>Catálogo de ejercicios</h2>
+      <h2>Resumen por categoría</h2>
       <p>{routine.name}</p>
 
       <ul className="category-counts" aria-label="Ejercicios por categoría">
@@ -55,7 +57,8 @@ export function ExerciseCatalog({
           <ul className="exercise-list">
             {summary.entries.map((entry: RoutineEntry): JSX.Element => (
               <li key={entry.exercise.id}>
-                <strong>{entry.exercise.name}</strong> — {entry.day}
+                <strong>{entry.exercise.name}</strong> — {entry.day} (
+                {entry.exercise.completed ? 'Completado' : 'Pendiente'})
                 <p>
                   {describeExercise(entry.exercise)}
                   {' | '}{calculateCaloriePercentage(entry.exercise, totalCalories)}% del total
@@ -66,7 +69,7 @@ export function ExerciseCatalog({
         </div>
       ))}
 
-      <p><strong>Total de ejercicios:</strong> {routine.entries.length}</p>
+      <p><strong>Total de ejercicios:</strong> {entries.length}</p>
       <p><strong>Total:</strong> {totalCalories.toFixed(2)} kcal</p>
       <p><strong>Promedio por día entrenado:</strong> {dailyAverage.toFixed(2)} kcal</p>
     </section>
